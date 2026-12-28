@@ -1,0 +1,11 @@
+{
+  "_comment": "Example snapshot. Create a real one with collect_snapshot.ps1 on the target host, then run: nemesiis-detect host --snapshot WEB01.json",
+  "host": "WEB01.example.local",
+  "collected_utc": "2026-12-10T00:00:00Z",
+  "windows": { "build": "17763", "release": "", "type": "Server" },
+  "iis_present": true,
+  "dotnet_versions": [
+    { "key": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Web.dll", "version": "4.8.4400.0" },
+    { "key": "C:\\Windows\\Microsoft.NET\\Framework64\\v2.0.50727\\System.Web.dll", "version": "2.0.50727.9077" }
+  ]
+}

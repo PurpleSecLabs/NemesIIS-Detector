@@ -26,14 +26,18 @@ def render_host(result: dict, use_colour: bool = True) -> str:
     lines = []
     lines.append(f"{result['cve']} ({result['name']}) host assessment")
     lines.append(f"  source           : {result['source']}")
-    lines.append(f"  runtimes found   : {result['runtimes_found']}")
+    windows = result.get("windows") or {}
+    if windows.get("build"):
+        parts = [windows.get("type"), windows.get("release"), f"build {windows['build']}"]
+        lines.append("  windows          : " + " ".join(p for p in parts if p))
+    lines.append(f"  files found      : {result['runtimes_found']}")
     overall = result["overall_verdict"]
     lines.append("  overall verdict  : " + _c(overall, overall, use_colour))
     lines.append("")
     for rt in result["runtimes"]:
         v = rt["verdict"]
         lines.append("  - " + _c(v, v, use_colour))
-        lines.append(f"      registry key : {rt.get('registry_key', '-')}")
+        lines.append(f"      file         : {rt.get('location', '-')}")
         lines.append(f"      detected     : {rt.get('detected_build', '-')}")
         if rt.get("required_build"):
             lines.append(f"      patched build: {rt['required_build']}")
@@ -49,11 +53,13 @@ def render_logs(scan: dict, use_colour: bool = True) -> str:
     lines.append("IIS log triage")
     lines.append(f"  files scanned : {scan['files_scanned']}")
     lines.append(f"  lines scanned : {scan['lines_scanned']}")
-    hit_line = f"  probe hits    : {scan['hit_count']}"
-    verdict = versions.NEEDS_REVIEW if scan["hit_count"] else versions.PATCHED
-    lines.append(_c(hit_line, verdict, use_colour))
+    verdict = versions.AFFECTED if scan["strong_hits"] else versions.NOT_APPLICABLE
+    lines.append(_c(f"  strong hits   : {scan['strong_hits']}", verdict, use_colour))
+    lines.append(f"  weak hits     : {scan['weak_hits']}")
     for hit in scan["hits"][:50]:
-        lines.append(f"    {hit['file']}:{hit['line']}  {hit['raw']}")
+        lines.append(f"    [{hit['level']}] {hit['file']}:{hit['line']}  {hit['raw']}")
+        if hit["level"] == "strong":
+            lines.append(f"             reason: {hit['reason']}")
     if scan["hit_count"] > 50:
         lines.append(f"    ... {scan['hit_count'] - 50} more (see JSON output)")
     lines.append(f"  note: {scan['note']}")

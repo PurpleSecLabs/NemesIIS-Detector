@@ -4,8 +4,8 @@
 
 This toolkit is **defensive and read-only**. It:
 
-- reads local .NET Framework build numbers from the registry (or an offline
-  snapshot you provide);
+- reads the file version of local `System.Web.dll` files and the Windows
+  version from the registry (or an offline snapshot you provide);
 - parses IIS access logs you supply;
 - compares findings against published patched builds and reported indicators.
 
